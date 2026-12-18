@@ -1,0 +1,26 @@
+name: patrol
+# 每 30 分钟巡查：拉免 Key 线报接口、去重、双评分、聚簇、热度，更新 intel.json
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: yangmao-radar-data
+jobs:
+  patrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run patrol pipeline
+        run: PYTHONPATH=src python -m yangmao_radar patrol
+      - name: Commit data update
+        run: |
+          git config user.name "yangmao-radar-bot"
+          git config user.email "bot@aitetenews.bbroot.com"
+          git add intel.json data/state.json
+          git diff --cached --quiet || git commit -m "patrol: 情报数据更新 $(date -u +%F\ %H:%M) UTC"
+          git push
