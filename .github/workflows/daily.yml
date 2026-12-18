@@ -1,0 +1,26 @@
+name: daily-report
+# 每晚 22:00（Asia/Shanghai）生成羊毛日报存档
+on:
+  schedule:
+    - cron: "0 14 * * *"  # 14:00 UTC = 22:00 CST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: yangmao-radar-data
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate 羊毛日报
+        run: PYTHONPATH=src python -m yangmao_radar daily
+      - name: Commit daily report
+        run: |
+          git config user.name "yangmao-radar-bot"
+          git config user.email "bot@aitetenews.bbroot.com"
+          git add data/daily
+          git diff --cached --quiet || git commit -m "daily: 羊毛日报 $(date -u +%F)"
+          git push
