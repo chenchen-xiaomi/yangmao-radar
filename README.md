@@ -21,7 +21,7 @@ GitHub Actions 上，产物为静态站点。详见 [docs/architecture.md](docs/
 ```
 src/yangmao_radar/
   sources.py    信源注册表与分级（T1 官方 / T1.5 重点博主·精选索引 / T2 聚合·社区）
-  ingest.py     免 Key 接口采集（V2EX 官方 JSON、GitHub 搜索）
+  ingest.py     免 Key 接口采集（V2EX、GitHub、TG 白嫖频道、HelloGitHub、Hacker News）
   scoring.py    双评分 + 分级入选门槛（60 / 65 / 76）
   cluster.py    同事件聚簇（标题关键词相似度）
   heat.py       48 小时热度（独立信源计数、24h 减半）
