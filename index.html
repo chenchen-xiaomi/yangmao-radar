@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>特特情报站</title><style>
-*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f1ec;color:#1c2420}
+*{box-sizing:border-box}html,body{margin:0;overflow-x:clip}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f1ec;color:#1c2420}
 .layout{display:flex;max-width:1440px;margin:auto;min-height:100vh}
-aside{width:250px;flex:0 0 250px;padding:28px 22px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none}aside::-webkit-scrollbar{display:none}
+aside{width:250px;flex:0 0 250px;padding:28px 22px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;scrollbar-width:none}aside::-webkit-scrollbar{display:none}
 .onair{font-weight:800;font-size:17px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0a7a5c;margin-right:8px}
 .mut{color:#7a8078;font-size:13px;line-height:1.7}
 nav{margin:26px 0;display:grid;gap:4px}nav button{text-align:left;background:none;border:0;padding:13px 16px;border-radius:12px;cursor:pointer;font-size:16px;color:#222}
@@ -14,7 +14,7 @@ main{flex:1;min-width:0;padding:28px 34px 60px}h1{margin:0;font-size:32px;displa
 .panel{background:#fff;border:1px solid #e2e0d8;border-radius:18px;padding:20px 24px;margin:22px 0}
 .hotrow{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #f0eee6;cursor:pointer}.hotrow:last-child{border:0}
 .rank{color:#c62f2f;font-weight:800;width:18px}.hotrow b{flex:1;min-width:0}.heat{color:#7a8078;white-space:nowrap}.heat b{color:#222}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters button{border:1px solid #ddd9cc;background:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;position:sticky;top:0;background:#f2f1ec;padding:12px 0;z-index:5}.filters button{border:1px solid #ddd9cc;background:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:15px}
 .filters button.on{background:#1c2420;color:#fff}.filters button.teal.on{background:#0a7a5c;border-color:#0a7a5c}
 .filters input{flex:1;min-width:160px;border:1px solid #ddd9cc;border-radius:999px;padding:9px 16px;background:#fff}
 .tl{display:grid;grid-template-columns:64px 18px 1fr;gap:0 8px}.tl time{color:#7a8078;font-weight:700;padding-top:24px;text-align:right}
