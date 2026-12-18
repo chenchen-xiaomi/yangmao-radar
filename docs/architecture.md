@@ -18,7 +18,7 @@ daily ◄── 精选条目                              index.html 静态前�
 | 模块 | 职责 |
 |---|---|
 | `sources.py` | 信源注册表与分级：T1 官方 / T1.5 重点博主与精选索引 / T2 聚合站与社区 |
-| `ingest.py` | 免 Key 接口采集（V2EX 官方 JSON、GitHub 搜索），单源失败不影响整轮 |
+| `ingest.py` | 免 Key 接口采集（V2EX 官方 JSON、GitHub 搜索、TG 白嫖频道、HelloGitHub RSS、HN Algolia），单源失败不影响整轮 |
 | `scoring.py` | 双评分：价值分（额度/时长/临期/免绑卡）+ 信源分（等级/核实状态），分级门槛 T1=60、T1.5=65、T2=76 |
 | `cluster.py` | 同事件聚簇：标题关键词 Jaccard 相似度，同一羊毛多源报道合并为一个事件 |
 | `heat.py` | 48 小时热度：独立信源计数，24 小时后权重减半，48 小时外退出榜单 |
