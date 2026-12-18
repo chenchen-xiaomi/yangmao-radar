@@ -107,10 +107,17 @@ function renderList(){const el=document.getElementById('list');if(!el)return;
  if(VIEW==='featured'&&!list.length){RANGE='48h';list=filtered(true);note='<p class="mut">今日暂无过门槛精选，以下为近 48 小时精选，按精选分排序</p>'}
  if(VIEW==='featured')list.sort((a,b)=>score(b)-score(a));
  el.innerHTML=note+(list.length?list.slice(0,200).map(card).join(''):'<div class="empty">没有符合的情报</div>')}
-function hotPanel(n){const c=clusters().slice(0,n);
- return `<div class="panel"><b><span style="color:#c62f2f">●</span> 当前热点</b>
+let HOT=[];
+function showEvent(i){const el=document.getElementById('event-detail');if(!el)return;
+ const g=HOT[i];if(!g)return;
+ el.innerHTML=`<div class="panel"><b>事件明细 · ${g.srcs} 个信源</b>
+ <a href="#" style="float:right" onclick="document.getElementById('event-detail').innerHTML='';return false">收起</a>
+ ${g.items.map(card).join('')}</div>`;
+ el.scrollIntoView({behavior:'smooth',block:'start'})}
+function hotPanel(n){const c=clusters().slice(0,n);HOT=c;
+ return `<div class="panel"><b><span style="color:#c62f2f">●</span> 当前热点</b><span class="mut">（点任意一条看明细）</span>
  <a href="#" style="float:right" onclick="VIEW='heat';render();return false">完整榜单 →</a>
- ${c.map((g,i)=>`<div class="hotrow" onclick="Q='${esc(g.title.slice(0,8))}';VIEW='all';RANGE='48h';render()"><span class="rank">${i+1}</span><b>${esc(g.title)}</b>${g.newest<12?'<span class="tag sel">新</span>':''}<span class="heat">${g.srcs} 源&nbsp; <b>${g.heat}</b> 热度</span></div>`).join('')||'<p class="mut">近 48 小时暂无聚簇事件</p>'}</div>`}
+ ${c.map((g,i)=>`<div class="hotrow" onclick="showEvent(${i})"><span class="rank">${i+1}</span><b>${esc(g.title)}</b>${g.newest<12?'<span class="tag sel">新</span>':''}<span class="heat">${g.srcs} 源&nbsp; <b>${g.heat}</b> 热度</span></div>`).join('')||'<p class="mut">近 48 小时暂无聚簇事件</p>'}</div><div id="event-detail"></div>`}
 </script>
 <script>
 function render(){
