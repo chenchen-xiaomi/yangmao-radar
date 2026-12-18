@@ -202,3 +202,77 @@ def fetch_hackernews(keywords=("free credits", "free tier AI", "free API")) -> l
 
 
 FETCHERS = FETCHERS + (fetch_tg_baipiao, fetch_hellogithub, fetch_hackernews)
+
+
+def _parse_feed_date(text: str):
+    from email.utils import parsedate_to_datetime
+    text = (text or "").strip()
+    if not text:
+        return None
+    try:
+        return parsedate_to_datetime(text)
+    except Exception:
+        pass
+    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(text[:25], fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def fetch_rss_feeds(per_feed: int = 3, max_age_hours: int = 72) -> list[IntelItem]:
+    """AIHOT 示范的 18 个 RSS 信源：官方 T1 / 媒体个人 T2，全网热点层。
+    只取每源最新几条且 72 小时内的，避免历史文章灌爆数据。"""
+    from .sources import RSS_FEEDS
+    now = datetime.now(timezone.utc)
+    items = []
+    for name, url, tier in RSS_FEEDS:
+        try:
+            root = _ET.fromstring(_get_text(url))
+        except Exception:
+            continue
+        entries = list(root.iter("item")) or list(
+            root.iter("{http://www.w3.org/2005/Atom}entry"))
+        count = 0
+        for node in entries:
+            if count >= per_feed:
+                break
+            def text_of(*tags):
+                for tag in tags:
+                    el = node.find(tag)
+                    if el is not None and (el.text or "").strip():
+                        return el.text.strip()
+                return ""
+            title = text_of("title", "{http://www.w3.org/2005/Atom}title")
+            link = text_of("link")
+            if not link:
+                el = node.find("{http://www.w3.org/2005/Atom}link")
+                link = el.get("href", "") if el is not None else ""
+            when = _parse_feed_date(text_of(
+                "pubDate", "{http://www.w3.org/2005/Atom}published",
+                "{http://www.w3.org/2005/Atom}updated"))
+            if when is not None:
+                if when.tzinfo is None:
+                    when = when.replace(tzinfo=timezone.utc)
+                if (now - when).total_seconds() > max_age_hours * 3600:
+                    continue
+            if not title or not link:
+                continue
+            items.append(IntelItem(
+                title=title,
+                link=link,
+                category="全网热点",
+                value=text_of("description",
+                              "{http://www.w3.org/2005/Atom}summary")[:200],
+                source=name,
+                verify="官方 RSS" if tier == "T1" else "媒体 RSS，未核实",
+                discovered_at=(when.strftime("%Y-%m-%d %H:%M") if when
+                               else now.strftime("%Y-%m-%d %H:%M")),
+                tier=tier,
+            ))
+            count += 1
+    return items
+
+
+FETCHERS = FETCHERS + (fetch_rss_feeds,)
