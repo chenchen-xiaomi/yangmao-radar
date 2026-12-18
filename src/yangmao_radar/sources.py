@@ -72,3 +72,26 @@ def tier_for(link: str, source: str = "") -> str:
     if any(h in text for h in OFFICIAL_HINTS):
         return "T1"
     return "T2"
+
+# AIHOT 开源版示范信源（18 个海外 AI 资讯 RSS），作为全网热点层接入。
+# AIHOT 线上真实信源名单未开源；此处为其仓库 industry/sources.json 的示范清单。
+RSS_FEEDS = (
+    ("OpenAI News", "https://openai.com/news/rss.xml", "T1"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml", "T1"),
+    ("Google Research", "https://research.google/blog/rss/", "T1"),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml", "T1"),
+    ("Microsoft Research", "https://www.microsoft.com/en-us/research/feed/", "T1"),
+    ("NVIDIA Blog", "https://blogs.nvidia.com/feed/", "T1"),
+    ("AWS Machine Learning Blog", "https://aws.amazon.com/blogs/machine-learning/feed/", "T1"),
+    ("GitHub Blog AI & ML", "https://github.blog/ai-and-ml/feed/", "T1"),
+    ("Mistral AI", "https://mistral.ai/news/rss", "T1"),
+    ("Berkeley AI Research", "https://bair.berkeley.edu/blog/feed.xml", "T1"),
+    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "T2"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "T2"),
+    ("Ars Technica AI", "https://arstechnica.com/ai/feed/", "T2"),
+    ("MIT Technology Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed", "T2"),
+    ("The Decoder", "https://the-decoder.com/feed/", "T2"),
+    ("Simon Willison", "https://simonwillison.net/atom/everything/", "T2"),
+    ("Import AI", "https://importai.substack.com/feed", "T2"),
+    ("Latent Space", "https://www.latent.space/feed", "T2"),
+)
