@@ -90,3 +90,115 @@ def fetch_all() -> list[IntelItem]:
         except Exception:
             continue
     return items
+
+
+# --- additional public sources (no login, no key) ---
+
+import html as _html
+import re as _re
+import urllib.parse
+import xml.etree.ElementTree as _ET
+
+_DEAL_KEYWORDS = ("免费", "限免", "额度", "白嫖", "送", "优惠码", "esim",
+                  "free", "credits", "学生", "试用", "终身")
+_SKIP_KEYWORDS = ("代充", "共享账号", "合租", "破解", "盗版", "低价出",
+                  "接码", "刷量", "多开", "刷token", "注册机", "代改", "送号", "谷歌号")
+
+
+def _get_text(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers={**UA, "User-Agent": "Mozilla/5.0 yangmao-radar/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def _looks_like_deal(text: str) -> bool:
+    low = text.lower()
+    if any(k in low for k in _SKIP_KEYWORDS):
+        return False
+    return any(k in low for k in _DEAL_KEYWORDS)
+
+
+def fetch_tg_baipiao(limit: int = 20) -> list[IntelItem]:
+    """TG 白嫖频道网页版：免登录抓取，关键词过滤后作线索。"""
+    try:
+        page = _get_text("https://t.me/s/baipiaotg")
+    except Exception:
+        return []
+    blocks = _re.findall(
+        r'tgme_widget_message_text[^>]*>(.*?)</div>', page, _re.S)
+    items = []
+    for block in blocks[-limit:]:
+        text = _html.unescape(_re.sub(r"<[^>]+>", " ", block)).strip()
+        text = _re.sub(r"\s+", " ", text)
+        links0 = _re.findall(r'href="(https?://[^"]+)"', block)
+        if len(text) < 30 or not links0 or not _looks_like_deal(text):
+            continue
+        links = _re.findall(r'href="(https?://[^"]+)"', block)
+        items.append(IntelItem(
+            title=_re.sub(r"\s*https?://\S+$", "", text)[:80],
+            link=links[0] if links else "https://t.me/s/baipiaotg",
+            category="泛羊毛",
+            value=text[:200],
+            source="TG 白嫖频道",
+            verify="社区线索，未核实",
+            discovered_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+            tier="T2",
+        ))
+    return items
+
+
+def fetch_hellogithub() -> list[IntelItem]:
+    """HelloGitHub 月刊 RSS。"""
+    try:
+        root = _ET.fromstring(_get_text("https://hellogithub.com/rss"))
+    except Exception:
+        return []
+    items = []
+    for node in root.iter("item"):
+        title = (node.findtext("title") or "").strip()
+        link = (node.findtext("link") or "").strip()
+        if not title or not link:
+            continue
+        items.append(IntelItem(
+            title=f"HelloGitHub {title}",
+            link=link,
+            category="热门开源",
+            value=(node.findtext("description") or "")[:200],
+            source="HelloGitHub",
+            verify="HelloGitHub 官方 RSS",
+            discovered_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
+            tier="T2",
+        ))
+    return items[:3]
+
+
+def fetch_hackernews(keywords=("free credits", "free tier AI", "free API")) -> list[IntelItem]:
+    """HN Algolia 免 Key 搜索：AI 免费额度与开源热点。"""
+    items = []
+    for kw in keywords:
+        url = ("https://hn.algolia.com/api/v1/search_by_date?query="
+               + urllib.parse.quote(kw) + "&tags=story&hitsPerPage=10")
+        try:
+            data = _get_json(url)
+        except Exception:
+            continue
+        for hit in data.get("hits", []):
+            title = hit.get("title") or ""
+            link = hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID')}"
+            if not title or (hit.get("points") or 0) < 30:
+                continue
+            created = hit.get("created_at", "")[:16].replace("T", " ")
+            items.append(IntelItem(
+                title=title,
+                link=link,
+                category="全网热点",
+                value=f"HN {hit.get('points')} points / {hit.get('num_comments')} comments",
+                source="Hacker News",
+                verify="HN 公开数据，未核实",
+                discovered_at=created,
+                tier="T2",
+            ))
+    return items
+
+
+FETCHERS = FETCHERS + (fetch_tg_baipiao, fetch_hellogithub, fetch_hackernews)
